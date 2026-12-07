@@ -8,7 +8,10 @@ class Config:
         SECRET_KEY = 'serviceflow-local-development-only'
     if ENV == 'production' and not SECRET_KEY:
         raise RuntimeError('SESSION_SECRET deve ser definida em produção.')
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///serviceflow_dev.sqlite3'
+    _database_url = os.environ.get('DATABASE_URL') or 'sqlite:///serviceflow_dev.sqlite3'
+    if _database_url.startswith('mysql://'):
+        _database_url = _database_url.replace('mysql://', 'mysql+pymysql://', 1)
+    SQLALCHEMY_DATABASE_URI = _database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
