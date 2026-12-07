@@ -158,7 +158,7 @@ O workflow em `.github/workflows/ci.yml` executa esses checks em pushes e pull r
 - métodos mutáveis exigem token CSRF, inclusive formulários públicos, uploads, restauração, reset e logout;
 - TRACE é rejeitado e redirects baseados em `next`/`Referer` aceitam somente caminhos locais;
 - o login aceita no máximo 5 tentativas por combinação de IP e e-mail a cada 15 minutos e responde com `429` ao atingir o limite;
-- em produção, `SESSION_COOKIE_SECURE=true` é obrigatório; o cookie também é `HttpOnly` e `SameSite=Lax`;
+- em produção, `SESSION_COOKIE_SECURE=true` é obrigatório; o cookie é `HttpOnly` e o `SameSite` é configurável. No Preview HTTPS, use `SESSION_COOKIE_SAMESITE=None` e `SESSION_COOKIE_SECURE=true` para permitir o envio da sessão dentro do iframe cross-site;
 - notificações só podem ser marcadas como lidas pelo usuário dono;
 - mensagens são restritas ao tenant, aos participantes da conversa e, para edição/exclusão, ao autor da mensagem;
 - consultas operacionais usam `core.tenant_policy`, com escopo por tenant em clientes, serviços, tarefas, agenda, financeiro, portal, dashboard, relatórios e analytics;

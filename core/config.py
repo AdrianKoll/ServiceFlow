@@ -16,7 +16,10 @@ class Config:
 
     PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
     SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SAMESITE = 'Lax'
+    _session_cookie_samesite = os.environ.get('SESSION_COOKIE_SAMESITE', 'Lax').strip()
+    if _session_cookie_samesite not in {'Lax', 'Strict', 'None'}:
+        raise RuntimeError('SESSION_COOKIE_SAMESITE deve ser Lax, Strict ou None.')
+    SESSION_COOKIE_SAMESITE = _session_cookie_samesite
     SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', 'false').lower() == 'true'
     if ENV == 'production' and not SESSION_COOKIE_SECURE:
         raise RuntimeError('SESSION_COOKIE_SECURE=true deve ser definida em produção.')

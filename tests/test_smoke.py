@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 os.environ.setdefault("SERVICEFLOW_ENV", "development")
 os.environ.setdefault("SESSION_SECRET", "test-only-secret-not-for-production")
-os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
+os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 
 from app import create_app
 from core.security import is_safe_local_url
@@ -33,6 +33,19 @@ def test_login_page_and_security_headers(client):
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["X-Frame-Options"] == "SAMEORIGIN"
     assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+
+
+def test_preview_session_cookie_supports_cross_site_https_iframe(client):
+    client.application.config.update(
+        SESSION_COOKIE_SAMESITE="None",
+        SESSION_COOKIE_SECURE=True,
+    )
+
+    response = client.get("/login")
+    set_cookie = response.headers["Set-Cookie"]
+
+    assert "SameSite=None" in set_cookie
+    assert "Secure" in set_cookie
 
 
 def test_registration_rejects_short_password(client):
